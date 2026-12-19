@@ -1,0 +1,33 @@
+name: Android beta
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Main.java', 'AndroidManifest.xml', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila e verifica
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p res/drawable-nodpi classes dex
+          cp icon.png res/drawable-nodpi/icon.png
+          aapt package -f -M AndroidManifest.xml -S res -I "$JAR" -F temp.apk
+          javac -source 8 -target 8 -classpath "$JAR" -d classes Main.java
+          d8 --min-api 26 --lib "$JAR" --output dex classes/it/sdsfilm/nascondino/*.class
+          zip -j temp.apk dex/classes.dex
+          zipalign -f 4 temp.apk aligned.apk
+          export PASS=$(openssl rand -hex 20)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/beta.p12" -storepass:env PASS -alias beta -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Nascondino Beta"
+          apksigner sign --ks "$RUNNER_TEMP/beta.p12" --ks-pass env:PASS --out Nascondino.apk aligned.apk
+          apksigner verify --verbose Nascondino.apk
+          sha256sum Nascondino.apk > SHA256.txt
+      - name: Distribuisci beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "beta-$GITHUB_RUN_NUMBER" Nascondino.apk SHA256.txt --title "Nascondino 2.0 · Android beta $GITHUB_RUN_NUMBER" --notes "Client per server HTTPS del gruppo. Firma temporanea di prova. Per passare a una nuova build disinstalla la precedente."
