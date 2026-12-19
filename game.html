@@ -1,0 +1,30 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100e10">
+<title>Nascondino 2.0</title><link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="style.css">
+<body><header><img src="icon.png" alt=""> NASCONDINO <b>2.0</b><small id="status">BETA</small></header>
+<main>
+<section id="login"><div class="hero"><h1>NASCONDINO <b>2.0</b></h1><small>IL TEMPO SCORRE. LUI TI CERCA.</small></div>
+<form id="auth" onsubmit="return false"><div class="row"><button type="button" class="red" id="signin">Accedi</button><button type="button" id="signup">Registrati</button></div>
+<fieldset disabled style="border:0;padding:0;margin:0"><label>Nome utente<input name="user" autocomplete="username" maxlength="20" placeholder="Il tuo alias"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" maxlength="8" placeholder="Massimo 8 caratteri"></label>
+<div id="extra" hidden><select name="age"><option value="">Scegli fascia d’età</option><option value="adult">Dichiaro di avere almeno 18 anni</option><option value="minor">Iscrivo mio figlio o un minore di cui sono tutore</option></select>
+<div id="minor" hidden><p>Modulo riservato al genitore o tutore. Scegli un alias e una password per il minore. Usa la tua email personale.</p>
+<label><input name="guardian" type="checkbox"> Dichiaro di esercitare la responsabilità genitoriale o la tutela. Iscrivo il minore e mi assumo la responsabilità di supervisionare il gioco nei limiti previsti dalla legge.</label><br>
+<label><input name="monitor" type="checkbox"> Autorizzo l’uso sotto la mia supervisione e la condivisione periodica della posizione precisa con l’assassino durante le partite. <a href="policy.html#genitore" >Dettagli e revoca</a></label></div>
+<label>Email dell’adulto che registra<input name="email" inputmode="email" autocomplete="email"></label>
+<label><input name="terms" type="checkbox"> Ho letto l’informativa e accetto le <a href="policy.html" >regole di gioco e sicurezza</a>.</label>
+<button type="button" id="verify">Invia codice via email</button><label>Codice di verifica · valido 10 minuti<input name="approval" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 cifre"></label></div>
+<button class="red" id="submitBtn">Entra →</button></fieldset></form><div id="google"></div></section>
+<p id="notice" role="status">Connessione al gioco…</p><footer><a href="policy.html">Privacy · Sicurezza · Condizioni</a></footer></main>
+<script>
+const $=id=>document.getElementById(id)
+function register(on){$('extra').hidden=!on;$('signup').classList.toggle('red',on);$('signin').classList.toggle('red',!on);$('submitBtn').textContent=on?'Crea account':'Entra →'}
+$('signup').onclick=()=>register(true);$('signin').onclick=()=>register(false)
+register(location.hash==='#registrati')
+const unavailable=()=>$('notice').textContent='Server non disponibile. Riprova tra poco.'
+if(location.protocol==='https:'){
+ fetch('endpoint.json',{cache:'no-store'}).then(x=>x.json()).then(({origin})=>{
+ if(/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin))location.replace(origin+'/'+location.hash)
+ else unavailable()
+ }).catch(unavailable)
+}else setTimeout(unavailable,9000)
+</script></body></html>

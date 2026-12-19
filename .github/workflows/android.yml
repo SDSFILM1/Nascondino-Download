@@ -15,9 +15,10 @@ jobs:
           set -eu
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           JAR="$ANDROID_HOME/platforms/android-35/android.jar"
-          mkdir -p res/drawable-nodpi classes dex
+          mkdir -p res/drawable-nodpi classes dex assets
+          cp game.html policy.html icon.png style.css assets/
           cp icon.png res/drawable-nodpi/icon.png
-          aapt package -f -M AndroidManifest.xml -S res -I "$JAR" -F temp.apk
+          aapt package -f -A assets -M AndroidManifest.xml -S res -I "$JAR" -F temp.apk
           javac -source 8 -target 8 -classpath "$JAR" -d classes Main.java
           d8 --min-api 26 --lib "$JAR" --output dex classes/it/sdsfilm/nascondino/*.class
           zip -j temp.apk dex/classes.dex
@@ -30,4 +31,4 @@ jobs:
       - name: Distribuisci beta
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "beta-$GITHUB_RUN_NUMBER" Nascondino.apk SHA256.txt --title "Nascondino 2.0 · Android beta $GITHUB_RUN_NUMBER" --notes "Client per server HTTPS del gruppo. Firma temporanea di prova. Per passare a una nuova build disinstalla la precedente."
+        run: gh release create "beta-$GITHUB_RUN_NUMBER" Nascondino.apk SHA256.txt --title "Nascondino 2.0 · Android beta $GITHUB_RUN_NUMBER" --notes "Avvio diretto, server unico automatico. Firma temporanea di prova. Per passare a una nuova build disinstalla la precedente."
